@@ -2,7 +2,7 @@ require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
-const { sequelize } = require("./model");
+const { sequelize, User } = require("./model");
 const { checkEnv, appEnv } = require("./config/env");
 const userRoutes = require("./routes/userRoute");
 const authorRoutes = require("./routes/authorRoute");
@@ -43,6 +43,19 @@ const start = async () => {
 
     try {
         await sequelize.sync();
+
+        if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
+            const [admin, created] = await User.findOrCreate({
+                where: { email: process.env.ADMIN_EMAIL },
+                defaults: {
+                    name: "Admin",
+                    password: process.env.ADMIN_PASSWORD,
+                    role: "admin"
+                }
+            });
+            if (created) console.log(`Admin yaratildi: ${admin.email}`);
+        }
+
         app.listen(PORT, () => {
             console.log(`Server ${PORT}-portda ishlayapti`);
         });
