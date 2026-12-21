@@ -2,7 +2,9 @@ const express = require("express");
 const router = express.Router();
 const userController = require("../controller/userController");
 const validateId = require("../middleware/validateId");
+const validate = require("../middleware/validate");
 const { authenticate, authorize } = require("../middleware/auth");
+const { buildRegisterSchema, buildLoginSchema } = require("../validation/schemas");
 
 router.param("id", validateId);
 
@@ -11,7 +13,7 @@ router.param("id", validateId);
  * /api/users/register:
  *   post:
  *     tags: [Foydalanuvchilar]
- *     summary: Ro'yxatdan o'tish
+ *     summary: Yangi hisob ochish
  *     requestBody:
  *       required: true
  *       content:
@@ -20,20 +22,20 @@ router.param("id", validateId);
  *             $ref: '#/components/schemas/RegisterInput'
  *     responses:
  *       201:
- *         description: Foydalanuvchi yaratildi
+ *         description: Foydalanuvchi ro'yxatdan o'tdi
  *       400:
- *         description: Noto'g'ri ma'lumot
+ *         $ref: '#/components/responses/BadRequest'
  *       409:
- *         description: Email allaqachon ro'yxatdan o'tgan
+ *         description: Email allaqachon band
  */
-router.post("/users/register", userController.registerUser);
+router.post("/users/register", validate(buildRegisterSchema), userController.registerUser);
 
 /**
  * @swagger
  * /api/users/login:
  *   post:
  *     tags: [Foydalanuvchilar]
- *     summary: Tizimga kirish
+ *     summary: Email va parol bilan kirish
  *     requestBody:
  *       required: true
  *       content:
@@ -42,27 +44,27 @@ router.post("/users/register", userController.registerUser);
  *             $ref: '#/components/schemas/LoginInput'
  *     responses:
  *       200:
- *         description: Token qaytarildi
+ *         description: JWT token va foydalanuvchi ma'lumotlari
  *       400:
- *         description: Noto'g'ri ma'lumot
+ *         $ref: '#/components/responses/BadRequest'
  *       401:
  *         description: Email yoki parol xato
  */
-router.post("/users/login", userController.loginUser);
+router.post("/users/login", validate(buildLoginSchema), userController.loginUser);
 
 /**
  * @swagger
  * /api/users/me:
  *   get:
  *     tags: [Foydalanuvchilar]
- *     summary: Joriy foydalanuvchi
+ *     summary: Tizimga kirgan foydalanuvchi
  *     security:
  *       - bearerAuth: []
  *     responses:
  *       200:
- *         description: Foydalanuvchi ma'lumotlari
+ *         description: Foydalanuvchi profili
  *       401:
- *         description: Avval tizimga kiring
+ *         $ref: '#/components/responses/Unauthorized'
  */
 router.get("/users/me", authenticate, userController.getMe);
 
@@ -71,68 +73,64 @@ router.get("/users/me", authenticate, userController.getMe);
  * /api/users:
  *   get:
  *     tags: [Foydalanuvchilar]
- *     summary: Barcha foydalanuvchilar
+ *     summary: Foydalanuvchilar ro'yxati (faqat admin)
  *     security:
  *       - bearerAuth: []
  *     responses:
  *       200:
- *         description: Foydalanuvchilar ro'yxati
+ *         description: Barcha foydalanuvchilar
  *       401:
- *         description: Avval tizimga kiring
+ *         $ref: '#/components/responses/Unauthorized'
+ *       403:
+ *         $ref: '#/components/responses/Forbidden'
  */
-router.get("/users", authenticate, userController.getUsers);
+router.get("/users", authenticate, authorize("admin"), userController.getUsers);
 
 /**
  * @swagger
  * /api/users/{id}:
  *   get:
  *     tags: [Foydalanuvchilar]
- *     summary: Bitta foydalanuvchi
+ *     summary: ID bo'yicha foydalanuvchi (faqat admin)
  *     security:
  *       - bearerAuth: []
  *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: integer
+ *       - $ref: '#/components/parameters/Id'
  *     responses:
  *       200:
  *         description: Foydalanuvchi ma'lumotlari
  *       400:
- *         description: Noto'g'ri ID
+ *         $ref: '#/components/responses/BadRequest'
  *       401:
- *         description: Avval tizimga kiring
+ *         $ref: '#/components/responses/Unauthorized'
+ *       403:
+ *         $ref: '#/components/responses/Forbidden'
  *       404:
- *         description: Foydalanuvchi topilmadi
+ *         $ref: '#/components/responses/UserNotFound'
  */
-router.get("/users/:id", authenticate, userController.getUserById);
+router.get("/users/:id", authenticate, authorize("admin"), userController.getUserById);
 
 /**
  * @swagger
  * /api/users/{id}:
  *   delete:
  *     tags: [Foydalanuvchilar]
- *     summary: Foydalanuvchini o'chirish
+ *     summary: Foydalanuvchini o'chirish (faqat admin)
  *     security:
  *       - bearerAuth: []
  *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: integer
+ *       - $ref: '#/components/parameters/Id'
  *     responses:
  *       200:
  *         description: Foydalanuvchi o'chirildi
  *       400:
- *         description: Noto'g'ri ID yoki o'zini o'chirish
+ *         description: Noto'g'ri ID yoki o'zini o'chirishga urinish
  *       401:
- *         description: Avval tizimga kiring
+ *         $ref: '#/components/responses/Unauthorized'
  *       403:
- *         description: Ruxsat yetarli emas
+ *         $ref: '#/components/responses/Forbidden'
  *       404:
- *         description: Foydalanuvchi topilmadi
+ *         $ref: '#/components/responses/UserNotFound'
  */
 router.delete("/users/:id", authenticate, authorize("admin"), userController.deleteUser);
 

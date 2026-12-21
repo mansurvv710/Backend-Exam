@@ -2,7 +2,9 @@ const express = require("express");
 const router = express.Router();
 const bookController = require("../controller/bookController");
 const validateId = require("../middleware/validateId");
+const validate = require("../middleware/validate");
 const { authenticate, authorize } = require("../middleware/auth");
+const { buildBookSchema } = require("../validation/schemas");
 
 router.param("id", validateId);
 
@@ -11,7 +13,7 @@ router.param("id", validateId);
  * /api/books:
  *   post:
  *     tags: [Kitoblar]
- *     summary: Kitob qo'shish
+ *     summary: Yangi kitob qo'shish
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -24,25 +26,25 @@ router.param("id", validateId);
  *       201:
  *         description: Kitob yaratildi
  *       400:
- *         description: Noto'g'ri ma'lumot
+ *         $ref: '#/components/responses/BadRequest'
  *       401:
- *         description: Avval tizimga kiring
+ *         $ref: '#/components/responses/Unauthorized'
  *       403:
- *         description: Ruxsat yetarli emas
+ *         $ref: '#/components/responses/Forbidden'
  *       404:
- *         description: Muallif topilmadi
+ *         $ref: '#/components/responses/AuthorNotFound'
  */
-router.post("/books", authenticate, authorize("admin", "librarian"), bookController.createBook);
+router.post("/books", authenticate, authorize("admin", "librarian"), validate(buildBookSchema), bookController.createBook);
 
 /**
  * @swagger
  * /api/books:
  *   get:
  *     tags: [Kitoblar]
- *     summary: Barcha kitoblar
+ *     summary: Kitoblar ro'yxati
  *     responses:
  *       200:
- *         description: Kitoblar ro'yxati
+ *         description: Kitoblar muallif ma'lumotlari bilan
  */
 router.get("/books", bookController.getBooks);
 
@@ -51,20 +53,16 @@ router.get("/books", bookController.getBooks);
  * /api/books/{id}:
  *   get:
  *     tags: [Kitoblar]
- *     summary: Bitta kitob
+ *     summary: ID bo'yicha kitob
  *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: integer
+ *       - $ref: '#/components/parameters/Id'
  *     responses:
  *       200:
  *         description: Kitob ma'lumotlari
  *       400:
- *         description: Noto'g'ri ID
+ *         $ref: '#/components/responses/BadRequest'
  *       404:
- *         description: Kitob topilmadi
+ *         $ref: '#/components/responses/BookNotFound'
  */
 router.get("/books/:id", bookController.getBookById);
 
@@ -73,15 +71,11 @@ router.get("/books/:id", bookController.getBookById);
  * /api/books/{id}:
  *   put:
  *     tags: [Kitoblar]
- *     summary: Kitobni tahrirlash
+ *     summary: Kitob ma'lumotlarini yangilash
  *     security:
  *       - bearerAuth: []
  *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: integer
+ *       - $ref: '#/components/parameters/Id'
  *     requestBody:
  *       required: true
  *       content:
@@ -92,15 +86,15 @@ router.get("/books/:id", bookController.getBookById);
  *       200:
  *         description: Kitob yangilandi
  *       400:
- *         description: Noto'g'ri ID yoki ma'lumot
+ *         $ref: '#/components/responses/BadRequest'
  *       401:
- *         description: Avval tizimga kiring
+ *         $ref: '#/components/responses/Unauthorized'
  *       403:
- *         description: Ruxsat yetarli emas
+ *         $ref: '#/components/responses/Forbidden'
  *       404:
  *         description: Kitob yoki muallif topilmadi
  */
-router.put("/books/:id", authenticate, authorize("admin", "librarian"), bookController.updateBook);
+router.put("/books/:id", authenticate, authorize("admin", "librarian"), validate(buildBookSchema), bookController.updateBook);
 
 /**
  * @swagger
@@ -111,22 +105,18 @@ router.put("/books/:id", authenticate, authorize("admin", "librarian"), bookCont
  *     security:
  *       - bearerAuth: []
  *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: integer
+ *       - $ref: '#/components/parameters/Id'
  *     responses:
  *       200:
  *         description: Kitob o'chirildi
  *       400:
- *         description: Noto'g'ri ID
+ *         $ref: '#/components/responses/BadRequest'
  *       401:
- *         description: Avval tizimga kiring
+ *         $ref: '#/components/responses/Unauthorized'
  *       403:
- *         description: Ruxsat yetarli emas
+ *         $ref: '#/components/responses/Forbidden'
  *       404:
- *         description: Kitob topilmadi
+ *         $ref: '#/components/responses/BookNotFound'
  */
 router.delete("/books/:id", authenticate, authorize("admin", "librarian"), bookController.deleteBook);
 

@@ -94,7 +94,6 @@ export default function Books() {
     };
   }, []);
 
-  // Dashboard / command palette'dan "?new=1" yoki "?edit=ID" bilan kelganda modalni ochish
   useEffect(() => {
     if (loading) return;
     if (searchParams.get("new") === "1") {
@@ -105,7 +104,6 @@ export default function Books() {
       if (target) openEdit(target);
       setSearchParams({}, { replace: true });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, searchParams, books]);
 
   const genres = useMemo(

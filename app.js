@@ -2,24 +2,47 @@ require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
-const { sequelize, User } = require("./model");
-const { checkEnv, appEnv } = require("./config/env");
+const { sequelize } = require("./model");
+const ensureAdmin = require("./config/admin");
 const userRoutes = require("./routes/userRoute");
 const authorRoutes = require("./routes/authorRoute");
 const bookRoutes = require("./routes/bookRoute");
 const { setupSwagger } = require("./swagger/swagger");
 
+const requiredEnv = [
+    "DB_NAME",
+    "DB_USER",
+    "DB_PASSWORD",
+    "DB_HOST",
+    "DB_PORT",
+    "JWT_SECRET",
+    "JWT_EXPIRES_IN",
+    "CORS_ORIGIN"
+];
+
 const app = express();
 
 app.use(express.json());
 app.use(cors({
-    origin: process.env.CORS_ORIGIN || "http://localhost:5173"
+    origin: process.env.CORS_ORIGIN
 }));
+
+app.use((req, res, next) => {
+    const startedAt = Date.now();
+    res.on("finish", () => {
+        console.log(`${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - startedAt}ms`);
+    });
+    next();
+});
 
 app.use("/api", userRoutes);
 app.use("/api", authorRoutes);
 app.use("/api", bookRoutes);
 setupSwagger(app);
+
+app.use((req, res) => {
+    res.status(404).json({ error: "Route topilmadi" });
+});
 
 app.use((err, req, res, next) => {
     if (err.type === "entity.parse.failed") {
@@ -39,22 +62,14 @@ app.use((err, req, res, next) => {
 const PORT = process.env.PORT || 3001;
 
 const start = async () => {
-    checkEnv(appEnv);
-
     try {
-        await sequelize.sync();
-
-        if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
-            const [admin, created] = await User.findOrCreate({
-                where: { email: process.env.ADMIN_EMAIL },
-                defaults: {
-                    name: "Admin",
-                    password: process.env.ADMIN_PASSWORD,
-                    role: "admin"
-                }
-            });
-            if (created) console.log(`Admin yaratildi: ${admin.email}`);
+        const missing = requiredEnv.filter((key) => !process.env[key]);
+        if (missing.length) {
+            throw new Error(`.env da yetishmayotgan kalitlar: ${missing.join(", ")}`);
         }
+
+        await sequelize.sync();
+        await ensureAdmin();
 
         app.listen(PORT, () => {
             console.log(`Server ${PORT}-portda ishlayapti`);

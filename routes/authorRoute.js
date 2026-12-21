@@ -2,7 +2,9 @@ const express = require("express");
 const router = express.Router();
 const authorController = require("../controller/authorController");
 const validateId = require("../middleware/validateId");
+const validate = require("../middleware/validate");
 const { authenticate, authorize } = require("../middleware/auth");
+const { buildAuthorSchema } = require("../validation/schemas");
 
 router.param("id", validateId);
 
@@ -11,7 +13,7 @@ router.param("id", validateId);
  * /api/authors:
  *   post:
  *     tags: [Mualliflar]
- *     summary: Muallif qo'shish
+ *     summary: Yangi muallif qo'shish
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -24,23 +26,23 @@ router.param("id", validateId);
  *       201:
  *         description: Muallif yaratildi
  *       400:
- *         description: Noto'g'ri ma'lumot
+ *         $ref: '#/components/responses/BadRequest'
  *       401:
- *         description: Avval tizimga kiring
+ *         $ref: '#/components/responses/Unauthorized'
  *       403:
- *         description: Ruxsat yetarli emas
+ *         $ref: '#/components/responses/Forbidden'
  */
-router.post("/authors", authenticate, authorize("admin", "librarian"), authorController.createAuthor);
+router.post("/authors", authenticate, authorize("admin", "librarian"), validate(buildAuthorSchema), authorController.createAuthor);
 
 /**
  * @swagger
  * /api/authors:
  *   get:
  *     tags: [Mualliflar]
- *     summary: Barcha mualliflar
+ *     summary: Mualliflar ro'yxati
  *     responses:
  *       200:
- *         description: Mualliflar ro'yxati
+ *         description: Mualliflar va ularning kitoblari
  */
 router.get("/authors", authorController.getAuthors);
 
@@ -49,20 +51,16 @@ router.get("/authors", authorController.getAuthors);
  * /api/authors/{id}:
  *   get:
  *     tags: [Mualliflar]
- *     summary: Bitta muallif
+ *     summary: ID bo'yicha muallif
  *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: integer
+ *       - $ref: '#/components/parameters/Id'
  *     responses:
  *       200:
  *         description: Muallif ma'lumotlari
  *       400:
- *         description: Noto'g'ri ID
+ *         $ref: '#/components/responses/BadRequest'
  *       404:
- *         description: Muallif topilmadi
+ *         $ref: '#/components/responses/AuthorNotFound'
  */
 router.get("/authors/:id", authorController.getAuthorById);
 
@@ -71,15 +69,11 @@ router.get("/authors/:id", authorController.getAuthorById);
  * /api/authors/{id}:
  *   put:
  *     tags: [Mualliflar]
- *     summary: Muallifni tahrirlash
+ *     summary: Muallif ma'lumotlarini yangilash
  *     security:
  *       - bearerAuth: []
  *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: integer
+ *       - $ref: '#/components/parameters/Id'
  *     requestBody:
  *       required: true
  *       content:
@@ -90,41 +84,37 @@ router.get("/authors/:id", authorController.getAuthorById);
  *       200:
  *         description: Muallif yangilandi
  *       400:
- *         description: Noto'g'ri ID yoki ma'lumot
+ *         $ref: '#/components/responses/BadRequest'
  *       401:
- *         description: Avval tizimga kiring
+ *         $ref: '#/components/responses/Unauthorized'
  *       403:
- *         description: Ruxsat yetarli emas
+ *         $ref: '#/components/responses/Forbidden'
  *       404:
- *         description: Muallif topilmadi
+ *         $ref: '#/components/responses/AuthorNotFound'
  */
-router.put("/authors/:id", authenticate, authorize("admin", "librarian"), authorController.updateAuthor);
+router.put("/authors/:id", authenticate, authorize("admin", "librarian"), validate(buildAuthorSchema), authorController.updateAuthor);
 
 /**
  * @swagger
  * /api/authors/{id}:
  *   delete:
  *     tags: [Mualliflar]
- *     summary: Muallifni o'chirish
+ *     summary: Muallifni kitoblari bilan o'chirish
  *     security:
  *       - bearerAuth: []
  *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: integer
+ *       - $ref: '#/components/parameters/Id'
  *     responses:
  *       200:
  *         description: Muallif o'chirildi
  *       400:
- *         description: Noto'g'ri ID
+ *         $ref: '#/components/responses/BadRequest'
  *       401:
- *         description: Avval tizimga kiring
+ *         $ref: '#/components/responses/Unauthorized'
  *       403:
- *         description: Ruxsat yetarli emas
+ *         $ref: '#/components/responses/Forbidden'
  *       404:
- *         description: Muallif topilmadi
+ *         $ref: '#/components/responses/AuthorNotFound'
  */
 router.delete("/authors/:id", authenticate, authorize("admin", "librarian"), authorController.deleteAuthor);
 

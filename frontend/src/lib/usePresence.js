@@ -1,11 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 
-/**
- * Overlay/popup elementlar uchun "presence" boshqaruvi:
- * - `open` true bo'lganda element darhol mount bo'ladi (kirish animatsiyasi uchun);
- * - `open` false bo'lganda yana `duration` ms davomida ekranda qoladi
- *   (`closing: true` — chiqish animatsiyasi uchun) va so'ng unmount qiladi.
- */
 export function usePresence(open, duration = 180) {
   const [mounted, setMounted] = useState(Boolean(open));
   const [closing, setClosing] = useState(false);

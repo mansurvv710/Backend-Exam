@@ -14,7 +14,8 @@ npm run dev
 ```
 
 - Frontend: http://localhost:5173
-- API manzili: `.env` dagi `VITE_API_URL` (default `http://localhost:3001`)
+- API manzili: `.env.development` dagi `VITE_API_URL` (default `http://localhost:3001`)
+- Production (Vercel) uchun `VITE_API_URL` muhit o'zgaruvchisini deploy qilingan backend manziliga o'rnating
 
 ## Kirish
 

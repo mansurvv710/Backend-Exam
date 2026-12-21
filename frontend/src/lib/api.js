@@ -1,4 +1,5 @@
-const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3001";
+const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
+const BASE_URL = configuredApiUrl || (import.meta.env.DEV ? "http://localhost:3001" : "");
 
 const errorMessages = {
   "Book not found": "Kitob topilmadi",
@@ -12,6 +13,10 @@ const errorMessages = {
 };
 
 async function request(path, { method = "GET", body } = {}) {
+  if (!BASE_URL) {
+    throw new Error("API manzili sozlanmagan. VITE_API_URL ni o'rnating.");
+  }
+
   const headers = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
 
@@ -40,7 +45,6 @@ async function request(path, { method = "GET", body } = {}) {
   }
 
   if (!res.ok) {
-    // Token yo'q yoki muddati o'tgan bo'lsa — login sahifasiga qaytaramiz
     if (
       res.status === 401 &&
       !path.startsWith("/api/users/login") &&

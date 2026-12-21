@@ -63,6 +63,7 @@ const barColors = [
 
 export default function Dashboard() {
   const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
   const [books, setBooks] = useState([]);
   const [authors, setAuthors] = useState([]);
   const [users, setUsers] = useState([]);
@@ -76,7 +77,7 @@ export default function Dashboard() {
         const [booksData, authorsData, usersData] = await Promise.all([
           api.get("/api/books"),
           api.get("/api/authors"),
-          api.get("/api/users"),
+          isAdmin ? api.get("/api/users") : Promise.resolve([]),
         ]);
         if (!active) return;
         setBooks(booksData || []);
@@ -92,7 +93,7 @@ export default function Dashboard() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [isAdmin]);
 
   if (loading) return <LoadingBlock />;
 
@@ -114,7 +115,6 @@ export default function Dashboard() {
     .slice(0, 4);
   const maxAuthorBooks = topAuthors[0]?.books?.length || 1;
 
-  // Katalog ma'lumotlari to'liqligi ko'rsatkichi
   const totalBooks = books.length;
   const fieldPct = (fn) =>
     totalBooks ? Math.round((books.filter(fn).length / totalBooks) * 100) : 0;
@@ -134,7 +134,6 @@ export default function Dashboard() {
     <div className="space-y-6 sm:space-y-7">
       <ErrorAlert message={error} />
 
-      {/* Hero banner */}
       <section className="animate-fade-up relative overflow-hidden rounded-3xl bg-slate-950 px-6 py-7 text-white shadow-xl shadow-slate-950/10 sm:px-8 sm:py-8">
         <div className="bg-grid-light pointer-events-none absolute inset-0 opacity-60" />
         <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-blue-600/40 blur-3xl" />
@@ -180,7 +179,6 @@ export default function Dashboard() {
         </div>
       </section>
 
-      {/* Stats header */}
       <div className="flex items-end justify-between gap-4">
         <div>
           <h2 className="font-display text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
@@ -192,9 +190,10 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Stat cards */}
       <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
-        {statConfig.map(({ key, label, icon: Icon, tile, glow, caption, to }, index) => (
+        {statConfig
+          .filter((item) => item.key !== "users" || isAdmin)
+          .map(({ key, label, icon: Icon, tile, glow, caption, to }, index) => (
           <div
             key={key}
             className="animate-fade-up group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-lg hover:shadow-indigo-500/5 sm:p-6"
@@ -230,7 +229,6 @@ export default function Dashboard() {
           </div>
         ))}
 
-        {/* Katalog sifati kartasi */}
         <div
           className="animate-fade-up group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-lg hover:shadow-indigo-500/5 sm:p-6"
           style={{ animationDelay: "290ms" }}
@@ -287,7 +285,6 @@ export default function Dashboard() {
       </div>
 
       <div className="grid gap-6 xl:grid-cols-3">
-        {/* Recent books */}
         <section
           className="animate-fade-up overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm xl:col-span-2"
           style={{ animationDelay: "260ms" }}
@@ -371,7 +368,6 @@ export default function Dashboard() {
           )}
         </section>
 
-        {/* Side cards */}
         <div className="space-y-6">
           <section
             className="animate-fade-up rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6"

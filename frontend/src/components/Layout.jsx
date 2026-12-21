@@ -52,18 +52,15 @@ export default function Layout() {
   const page = getPage(location.pathname);
   const isAdmin = user?.role === "admin";
 
-  // Tirik soat
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
 
-  // Marshrut o'zgarganda mobil menyuni yopish
   useEffect(() => {
     setOpen(false);
   }, [location.pathname]);
 
-  // Sidebar hisoblagichlari
   useEffect(() => {
     let active = true;
     Promise.all([
@@ -85,7 +82,6 @@ export default function Layout() {
     };
   }, [location.pathname, isAdmin]);
 
-  // Ctrl/⌘+K va "/" tezkor qidiruvni ochish
   useEffect(() => {
     function onKey(e) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -244,18 +240,15 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen bg-[#f4f5fb] text-slate-900">
-      {/* Marshrut o'zgarishida yuqori progress chizig'i */}
       <div
         key={location.key}
         className="route-progress pointer-events-none fixed inset-x-0 top-0 z-[70] h-[3px] bg-linear-to-r from-blue-500 via-indigo-500 to-violet-500"
       />
 
-      {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[272px] border-r border-white/5 lg:block">
         {sidebarContent}
       </aside>
 
-      {/* Mobil drawer */}
       {drawer.mounted && (
         <div
           className={`fixed inset-0 z-40 lg:hidden ${drawer.closing ? "pointer-events-none" : ""}`}

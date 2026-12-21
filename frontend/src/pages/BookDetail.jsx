@@ -73,7 +73,6 @@ export default function BookDetail() {
     };
   }, [id]);
 
-  // Shu muallifning boshqa kitoblari
   useEffect(() => {
     if (!book?.author?.id) {
       setOtherBooks([]);

@@ -1,4 +1,7 @@
 /.env
+/frontend/.env.local
+/frontend/.env.production.local
+/frontend/.env.development.local
 /.vscode
 /node_modules
 /frontend/node_modules

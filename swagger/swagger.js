@@ -1,7 +1,7 @@
+const path = require("path");
 const swaggerJsDoc = require("swagger-jsdoc");
 const swaggerUi = require("swagger-ui-express");
-
-const currentYear = new Date().getFullYear();
+const { limits } = require("../validation/schemas");
 
 const options = {
     definition: {
@@ -18,34 +18,70 @@ const options = {
                     bearerFormat: "JWT"
                 }
             },
+            parameters: {
+                Id: {
+                    name: "id",
+                    in: "path",
+                    required: true,
+                    schema: { type: "integer" }
+                }
+            },
+            responses: {
+                BadRequest: {
+                    description: "Noto'g'ri ID yoki so'rov ma'lumotlari"
+                },
+                Unauthorized: {
+                    description: "Avval tizimga kiring"
+                },
+                Forbidden: {
+                    description: "Ruxsat yetarli emas"
+                },
+                AuthorNotFound: {
+                    description: "Muallif topilmadi"
+                },
+                BookNotFound: {
+                    description: "Kitob topilmadi"
+                },
+                UserNotFound: {
+                    description: "Foydalanuvchi topilmadi"
+                }
+            },
             schemas: {
                 AuthorInput: {
                     type: "object",
                     required: ["name"],
                     properties: {
-                        name: { type: "string", minLength: 3 },
-                        country: { type: "string", minLength: 2, nullable: true },
-                        birthYear: { type: "integer", minimum: 1000, maximum: currentYear, nullable: true }
+                        name: { type: "string", minLength: limits.name },
+                        country: { type: "string", minLength: limits.country, nullable: true },
+                        birthYear: {
+                            type: "integer",
+                            minimum: limits.year,
+                            nullable: true
+                        }
                     }
                 },
                 BookInput: {
                     type: "object",
                     required: ["title", "authorId"],
                     properties: {
-                        title: { type: "string", minLength: 2 },
-                        genre: { type: "string", minLength: 2, nullable: true },
-                        year: { type: "integer", minimum: 1000, maximum: currentYear, nullable: true },
-                        price: { type: "number", minimum: 0 },
-                        authorId: { type: "integer" }
+                        title: { type: "string", minLength: limits.title },
+                        genre: { type: "string", minLength: limits.genre, nullable: true },
+                        year: {
+                            type: "integer",
+                            minimum: limits.year,
+                            nullable: true
+                        },
+                        price: { type: "number", minimum: limits.price },
+                        authorId: { type: "integer", minimum: 1 }
                     }
                 },
                 RegisterInput: {
                     type: "object",
                     required: ["name", "email", "password"],
                     properties: {
-                        name: { type: "string", minLength: 3 },
+                        name: { type: "string", minLength: limits.name },
                         email: { type: "string", format: "email" },
-                        password: { type: "string", minLength: 6 }
+                        password: { type: "string", minLength: limits.password }
                     }
                 },
                 LoginInput: {
@@ -53,13 +89,13 @@ const options = {
                     required: ["email", "password"],
                     properties: {
                         email: { type: "string", format: "email" },
-                        password: { type: "string", minLength: 6 }
+                        password: { type: "string" }
                     }
                 }
             }
         }
     },
-    apis: ["./routes/*.js"]
+    apis: [path.join(__dirname, "../routes/*.js").replace(/\\/g, "/")]
 };
 
 const swaggerSpec = swaggerJsDoc(options);

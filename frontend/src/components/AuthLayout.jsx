@@ -22,7 +22,6 @@ const features = [
 export default function AuthLayout({ children }) {
   return (
     <div className="min-h-screen bg-[#f4f5fb] lg:grid lg:grid-cols-[1.05fr_1fr]">
-      {/* Chap dekorativ panel */}
       <aside className="relative hidden overflow-hidden bg-slate-950 p-12 text-white lg:flex lg:flex-col lg:justify-between xl:p-16">
         <div className="bg-dots-light pointer-events-none absolute inset-0 opacity-40" />
         <div className="pointer-events-none absolute -left-24 -top-24 h-[26rem] w-[26rem] rounded-full bg-blue-600/35 blur-3xl" />
@@ -90,7 +89,6 @@ export default function AuthLayout({ children }) {
         </div>
       </aside>
 
-      {/* O'ng forma paneli */}
       <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10 sm:px-8">
         <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-indigo-200/50 blur-3xl lg:hidden" />
         <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-violet-200/50 blur-3xl lg:hidden" />

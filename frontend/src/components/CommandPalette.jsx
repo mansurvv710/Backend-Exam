@@ -28,7 +28,6 @@ export default function CommandPalette({ open, onClose }) {
   const inputRef = useRef(null);
   const { mounted, closing } = usePresence(open, 200);
 
-  // Ochilganda ma'lumot yuklash, fokus va scroll lock
   useEffect(() => {
     if (!open) return;
     setQuery("");
@@ -167,7 +166,6 @@ export default function CommandPalette({ open, onClose }) {
     item.run();
   }
 
-  // Klaviatura boshqaruvi
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => {
@@ -188,10 +186,8 @@ export default function CommandPalette({ open, onClose }) {
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, items, activeIndex, onClose]);
 
-  // Aktiv elementni ko'rinish maydoniga surish
   useEffect(() => {
     if (!open) return;
     const el = document.getElementById(`cmdk-${items[activeIndex]?.id}`);

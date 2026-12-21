@@ -1,38 +1,31 @@
 const { Author, Book } = require("../model");
-const { validateAuthor } = require("../validation/authorValidation");
+
+const includeBooks = { include: [{ model: Book, as: "books" }] };
 
 exports.createAuthor = async (req, res) => {
-    const { error, value } = validateAuthor(req.body);
-    if (error) return res.status(400).json({ error: error.details[0].message });
-
-    const author = await Author.create(value);
+    const author = await Author.create(req.body);
     res.status(201).json(author);
 };
 
 exports.getAuthors = async (req, res) => {
     const authors = await Author.findAll({
-        include: [{ model: Book, as: "books" }],
+        ...includeBooks,
         order: [["id", "ASC"]]
     });
     res.status(200).json(authors);
 };
 
 exports.getAuthorById = async (req, res) => {
-    const author = await Author.findByPk(req.params.id, {
-        include: [{ model: Book, as: "books" }]
-    });
+    const author = await Author.findByPk(req.params.id, includeBooks);
     if (!author) return res.status(404).json({ error: "Muallif topilmadi" });
     res.status(200).json(author);
 };
 
 exports.updateAuthor = async (req, res) => {
-    const { error, value } = validateAuthor(req.body);
-    if (error) return res.status(400).json({ error: error.details[0].message });
-
     const author = await Author.findByPk(req.params.id);
     if (!author) return res.status(404).json({ error: "Muallif topilmadi" });
 
-    await author.update(value);
+    await author.update(req.body);
     res.status(200).json(author);
 };
 

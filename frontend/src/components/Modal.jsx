@@ -21,8 +21,6 @@ export default function Modal({
 }) {
   const { mounted, closing } = usePresence(open, EXIT_MS);
 
-  // Yopilayotganda (chiqish animatsiyasi davomida) kontent o'zgarmasligi uchun
-  // oxirgi ochiq holatdagi ko'rinishni saqlab qolamiz.
   const snapshotRef = useRef(null);
   if (open) {
     snapshotRef.current = { title, subtitle, icon: Icon, iconTone, children };
